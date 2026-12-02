@@ -24,7 +24,7 @@
 	"main": "dist/index.js",
 	"engines": {
 		"homebridge": "^1.11.0 || ^2.4.0",
-		"node": "^22.19.0 || ^24.18.0 || ^26.4.0"
+		"node": "^22.19.0 || ^24.18.0 || ^26.13.0"
 	},
 	"scripts": {
 		"build": "rimraf ./dist && tsc",
@@ -33,7 +33,7 @@
     "watch": "npm run build && npm link && nodemon"
 	},
 	"dependencies": {
-		"axios": "^1.20.0"
+		"axios": "^1.21.0"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",

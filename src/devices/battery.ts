@@ -62,16 +62,17 @@ export default class battery {
 		const index = this.devices.findIndex(device => device.subtype === batteryStatus.subtype);
 		const currentValue = batteryStatus.getCharacteristic(this.Characteristic.StatusLowBattery).value;
 		//set new timestamp
-		if (!this.timeStamp[index]) {
-			this.timeStamp[index] = +new Date();
+		const waitTime: number = 60 * 60 * 1000; // check after 1 hour
+		if (this.timeStamp[index] == undefined) {
+			this.timeStamp[index] = new Date().getTime() - (waitTime);
 		}
 		//check for duplicate call
-		this.delta[index] =  new Date().valueOf()- this.timeStamp[index];
-		if (this.delta[index] > 60 * 60 * 1000 || this.delta[index] == 0) {  // check after 1 hour
-			this.timeStamp[index] = +new Date();
-			this.updateBatteryStatus(batteryStatus, index);
-		} else {
+		this.delta[index] = new Date().getTime() - this.timeStamp[index];
+		if (this.delta[index] < waitTime) {
 			this.log.debug(`skipped battery update, to soon. timestamp delta ${this.delta[index]/1000} sec`);
+		} else {
+			this.timeStamp[index] = new Date().getTime();
+			this.updateBatteryStatus(batteryStatus, index);
 		}
 		return currentValue;
 	}
