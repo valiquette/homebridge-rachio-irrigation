@@ -1,11 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import http from 'http';
-import https from 'https';
-import { readFileSync } from 'fs';
-import { createHmac } from 'crypto';
+import http from 'node:http';
+import https from 'node:https';
+import { readFileSync } from 'node:fs';
 import { Service, Characteristic, Logging, PlatformAccessory } from 'homebridge';
-import { BinaryLike, KeyObject } from 'node:crypto';
+import { BinaryLike, KeyObject, createHmac } from 'node:crypto';
 import RachioPlatform from './rachioplatform.js';
 import RachioUpdate from './rachioupdate.js';
 

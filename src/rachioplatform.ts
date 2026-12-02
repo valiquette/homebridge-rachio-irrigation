@@ -175,10 +175,10 @@ export default class RachioPlatform implements DynamicPlatformPlugin{
 						const remaining = webhook.headers.get('x-ratelimit-remaining');
 						const limit = webhook.headers.get('x-ratelimit-limit');
 						const reset = new Date(webhook.headers.get('x-ratelimit-reset')!.replace(/\[...]/, '')).toString(); //remove [UTC] for valid date regex= /\[...]/
-						if (remaining / limit < 0.50) {
-							this.log.warn(`API rate limiting; call limit of ${remaining} remaining out of ${limit} until reset at ${reset}`);
+						if (remaining / limit < 0.20) {
+							this.log.warn(`API rate limiting; call limit of ${remaining} remaining out of ${limit} until reset ${reset}`);
 						} else {
-							this.log.info(`API rate limiting; call limit of ${remaining} remaining out of ${limit} until reset at ${reset}`);
+							this.log.info(`API rate limiting; call limit of ${remaining} remaining out of ${limit} until reset ${reset}`);
 						}
 						webhook.data.webhooks.forEach((webhook: any) => {
 							if (webhook.externalId == this.webhook_key) {

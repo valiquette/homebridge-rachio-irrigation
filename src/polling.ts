@@ -8,6 +8,11 @@ export default class poll {
 	public readonly Characteristic: typeof Characteristic;
 	lastInterval: number[];
 	timeStamp: number[];
+	startTime: number[];
+	liveUpdate: boolean[];
+	liveTimeout: number;
+	liveRefresh: number;
+
 	constructor(
 		private readonly platform: RachioPlatform,
 		private readonly log: Logging = platform.log,
@@ -18,41 +23,62 @@ export default class poll {
 		this.Characteristic = platform.Characteristic;
 		this.lastInterval = [];
 		this.timeStamp = [];
-		this.config.liveTimeout = this.config.liveRefreshTimeout ? this.config.liveRefreshTimeout : 2; //min
-		this.config.liveRefresh = this.config.liveRefreshRate ? this.config.liveRefreshRate : 20; //sec
+		this.startTime = [];
+		this.liveUpdate = [];
+		this.liveTimeout = this.config.liveRefreshTimeout ? this.config.liveRefreshTimeout : 2; //min
+		this.liveRefresh = this.config.liveRefreshRate ? this.config.liveRefreshRate : 20; //sec
+	}
+
+	async detectDuplicate(index: number) {
+		//check for duplicate call
+		const delta: number[] = [];
+		const waitTime: number = 500;
+		if (this.timeStamp[index] == undefined) {
+			this.timeStamp[index] = new Date().getTime() - (waitTime);
+		}
+		delta[index] = new Date().getTime() - this.timeStamp[index];
+		if (delta[index] < waitTime) {
+			//calls within the wait time will be skipped as duplicate
+			this.log.debug(`Skipped new live update due to duplicate call, timestamp delta ${delta[index]} ms, waiting for ${waitTime} ms`);
+			return true;
+		} else {
+			this.timeStamp[index] = new Date().getTime();
+			return false;
+		}
 	}
 
 	async startLiveUpdate(valveService: Service) {
-		//check for duplicate call
-		const delta: number[] = [];
 		const interval: number[] = [];
-		const index = this.platform.valveServices.findIndex(valve => valve.subtype === valveService.subtype);
-		delta[index] = new Date().valueOf() - this.timeStamp[index];
-		if (delta[index] > 500 || delta[index] == 0) {
-			//calls within 1/2 sec will be skipped as duplicate
-			this.timeStamp[index] = +new Date();
-		} else {
-			this.log.debug(`Skipped new live update due to duplicate call, timestamp delta ${delta[index]} ms`);
-			this.timeStamp[index] = +new Date();
+		const index: number = this.platform.valveServices.findIndex(valve => valve.subtype === valveService.subtype);
+		if (index < 0) {
+			this.log.debug('invalid index');
 			return;
 		}
-		clearInterval(this.lastInterval[index]);
-		const startTime = new Date().getTime(); //live refresh start time
-		if (!this.config.liveUpdate) {
-			this.log.debug('Live update started');
+		if (await this.detectDuplicate(index)) {
+			return;
+		};
+
+		if (!this.liveUpdate[index]) {
+			this.startTime[index] = new Date().getTime(); //live refresh start time
+			clearInterval(interval[index]);
+			this.liveUpdate[index] = true;
+			this.getUpdate(valveService, interval); //first call
+			this.log.debug(`Starting live update ${valveService.displayName} at ${(new Date().getTime() - this.startTime[index]) / 1000} sec`);
 		}
-		this.config.liveUpdate = true;
-		this.getUpdate(valveService, interval); //fist call
+
+		clearInterval(this.lastInterval[index]);
 		interval[index] = Number(setInterval(async () => {
-			if (new Date().getTime() - startTime > this.config.liveTimeout* 60 * 1000 + 500) {
+			if (new Date().getTime() - this.startTime[index] > this.liveTimeout * 60 * 1000) {
 				clearInterval(interval[index]);
-				this.config.liveUpdate = false;
-				this.log.debug('Live update stopped');
+				this.liveUpdate[index] = false;
+				this.getUpdate(valveService, interval); //last call
+				this.log.debug(`Live update stopped ${interval[index]} last polled ${valveService.displayName} at ${(new Date().getTime() - this.startTime[index]) / 1000} sec`);
 				return;
 			}
-			this.getUpdate(valveService, interval); //remaing calls.
-			clearInterval(interval[index]);
-		}, this.config.liveRefresh * 1000));
+			this.getUpdate(valveService, interval); //remaining calls.
+			this.log.debug(`Live update ${interval[index]} polled ${valveService.displayName} at ${(new Date().getTime() - this.startTime[index]) / 1000} sec`);
+		}, this.liveRefresh * 1000));
+		this.log.debug(`Live update restarted ${this.lastInterval[index]} now ${interval[index]} for ${valveService.displayName} at ${(new Date().getTime() - this.startTime[index]) / 1000} sec`);
 		this.lastInterval[index] = interval[index];
 	}
 
@@ -61,18 +87,27 @@ export default class poll {
 		const index = this.platform.valveServices.findIndex(valve => valve.subtype === valveService.subtype);
 		try {
 			this.log.debug(`updating valve Id ${index}`);
-			const response = await this.rachioapi.getValve(this.platform.token, valveService.subtype).catch((err) => {
+			// eslint-disable-next-line @typescript-eslint/no-explicit-any -- maybe undefined
+			const response: any = await this.rachioapi.getValve(this.platform.token, valveService.subtype).catch((err) => {
 				this.log.error(`Failed to get valve ${err}`);
 			});
 
-			if (response?.status == 429) {
+			const remaining = response.headers.get('x-ratelimit-remaining');
+			const limit = response.headers.get('x-ratelimit-limit');
+			const reset = response.headers.get('x-ratelimit-reset').replace(/\[...]/, ''); //remove [UTC] for valid date regex= /\[...]/
+			const resetTime = new Date(reset).toLocaleTimeString();
+			if (remaining / limit < 0.20) {
+				this.log.warn(`Used ${limit - remaining} API calls out of ${limit} ${Math.round(remaining / limit * 100)}% left until reset at ${resetTime}, try adjusting polling settings`);
+			}
+
+			if (response.status == 429) {
 				this.log.warn('exceeded API rate limiting for the day, backing off');
 				clearInterval(interval[index]);
-				await pause(15 * 60 * 1000);
+				await pause(new Date(reset).getTime() - Date.now() + 60000);
 				return;
 			}
 
-			if (response?.status == 200) {
+			if (response.status == 200) {
 				const update = response?.data;
 				let timeRemaining = 0;
 				let duration = update.valve.state.desiredState.defaultRuntimeSeconds;

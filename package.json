@@ -1,7 +1,7 @@
 {
 	"name": "homebridge-rachio-irrigation",
 	"displayName": "Rachio",
-	"version": "1.5.8",
+	"version": "1.5.9",
 	"type": "module",
 	"description": "Rachio Irrigation System platform plugin for [Homebridge](https://github.com/nfarina/homebridge).",
 	"author": "John Valiquette",
@@ -24,7 +24,7 @@
 	"main": "dist/index.js",
 	"engines": {
 		"homebridge": "^1.11.0 || ^2.4.0",
-		"node": "^22.19.0 || ^24.18.0 || ^26.4.0"
+		"node": "^22.19.0 || ^24.18.0 || ^26.13.0"
 	},
 	"scripts": {
 		"build": "rimraf ./dist && tsc",
@@ -33,18 +33,18 @@
     "watch": "npm run build && npm link && nodemon"
 	},
 	"dependencies": {
-		"axios": "^1.20.0"
+		"axios": "^1.21.0"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
-		"@types/node": "^26.1.1",
-		"@types/ws": "^8.18.1",
-		"eslint": "^10.7.0",
-		"homebridge": "^2.2.1",
+		"@types/node": "^26.6.11",
+		"@types/ws": "^8.18.2",
+		"eslint": "^10.16.0",
+		"homebridge": "^2.5.1",
 		"nodemon": "^3.1.14",
-		"rimraf": "^6.1.3",
+		"rimraf": "^6.1.4",
 		"ts-node": "^10.9.2",
 		"typescript": "^6.0.3",
-		"typescript-eslint": "^8.64.0"
+		"typescript-eslint": "^8.74.0"
 	}
 }

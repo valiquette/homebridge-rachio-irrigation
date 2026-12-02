@@ -1,5 +1,10 @@
 # Changes
 
+## 1.5.9
+update
+-  Fix bug with first valve and battery polls after restart
+-  Bumped dependencies
+
 ## 1.5.8
 update
 -  Fix bug with https: issue #111
