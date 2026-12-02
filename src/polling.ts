@@ -6,8 +6,6 @@ import RachioAPI from './rachioapi.js';
 export default class poll {
 	public readonly Service: typeof Service;
 	public readonly Characteristic: typeof Characteristic;
-	poll: number[][];
-	warned: boolean;
 	lastInterval: number[];
 	timeStamp: number[];
 	startTime: number[];
@@ -23,8 +21,6 @@ export default class poll {
 	) {
 		this.Service = platform.Service;
 		this.Characteristic = platform.Characteristic;
-		this.poll = [];
-		this.warned = false;
 		this.lastInterval = [];
 		this.timeStamp = [];
 		this.startTime = [];
