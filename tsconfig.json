@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+		"types": ["node"],
 		"skipLibCheck": true,
     "target": "esnext",
     "lib": [
