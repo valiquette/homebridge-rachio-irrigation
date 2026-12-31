@@ -238,8 +238,7 @@ export default class listen {
 		if (message.headers.authorization == 'Basic ' + b64encoded) {
 			pass = true;
 		} else {
-			this.log.debug(`webhook v1 request authorization header = ${message.headers.authorization}`);
-			this.log.debug(`webhook v1 expected authorization header = ${'Basic ' + b64encoded}`);
+			this.log.debug('webhook v1 authorization header does not match the configured user and password');
 		}
 		return pass;
 	}

@@ -7,6 +7,7 @@ import axios from 'axios';
 import { Logging } from 'homebridge';
 import RachioPlatform from './rachioplatform.js';
 import { PLUGIN_NAME, PLUGIN_VERSION } from './settings.js';
+import { errorToLog, hideCredentials, webhooksToLog } from './redact.js';
 const api_endpoint = 'https://api.rach.io/1/public';
 const alt_api_endpoint = 'https://cloud-rest.rach.io';
 
@@ -31,7 +32,7 @@ export default class RachioAPI {
 				responseType: 'json',
 			}).catch(err => {
 				this.log.error(`Error getting person, Status ${err.message}`);
-				this.log.debug(JSON.stringify(err, null, 2));
+				this.log.debug(errorToLog(err));
 				if (err.response) {
 					this.log.warn(JSON.stringify(err.response.data, null, 2));
 				}
@@ -64,7 +65,7 @@ export default class RachioAPI {
 				responseType: 'json',
 			}).catch(err => {
 				this.log.error(`Error getting device ${err.message}`);
-				this.log.debug(JSON.stringify(err, null, 2));
+				this.log.debug(errorToLog(err));
 				if (err.response) {
 					this.log.warn(JSON.stringify(err.response.data, null, 2));
 				}
@@ -97,7 +98,7 @@ export default class RachioAPI {
 				responseType: 'json',
 			}).catch(err => {
 				this.log.error(`Error getting property list ${err.message}`);
-				this.log.debug(JSON.stringify(err, null, 2));
+				this.log.debug(errorToLog(err));
 				if (err.response) {
 					this.log.warn(JSON.stringify(err.response.data, null, 2));
 				}
@@ -132,7 +133,7 @@ export default class RachioAPI {
 				responseType: 'json',
 			}).catch(err => {
 				this.log.error(`Error getting property info ${err.message}`);
-				this.log.debug(JSON.stringify(err, null, 2));
+				this.log.debug(errorToLog(err));
 				if (err.response) {
 					this.log.warn(JSON.stringify(err.response.data, null, 2));
 				}
@@ -164,7 +165,7 @@ export default class RachioAPI {
 				responseType: 'json',
 			}).catch(err => {
 				this.log.error(`Error getting device ${err.message}`);
-				this.log.debug(JSON.stringify(err, null, 2));
+				this.log.debug(errorToLog(err));
 				if (err.response) {
 					this.log.warn(JSON.stringify(err.response.data, null, 2));
 				}
@@ -197,7 +198,7 @@ export default class RachioAPI {
 				responseType: 'json',
 			}).catch(err => {
 				this.log.error(`Error getting device state ${err.message}`);
-				this.log.debug(JSON.stringify(err, null, 2));
+				this.log.debug(errorToLog(err));
 				if (err.response) {
 					this.log.warn(JSON.stringify(err.response.data, null, 2));
 				}
@@ -230,7 +231,7 @@ export default class RachioAPI {
 				responseType: 'json',
 			}).catch(err => {
 				this.log.error(`Error getting device details ${err.message}`);
-				this.log.debug(JSON.stringify(err, null, 2));
+				this.log.debug(errorToLog(err));
 				if (err.response) {
 					this.log.warn(JSON.stringify(err.response.data, null, 2));
 				}
@@ -263,7 +264,7 @@ export default class RachioAPI {
 				responseType: 'json',
 			}).catch(err => {
 				this.log.error(`Error getting device info ${err.message}`);
-				this.log.debug(JSON.stringify(err, null, 2));
+				this.log.debug(errorToLog(err));
 				if (err.response) {
 					this.log.warn(JSON.stringify(err.response.data, null, 2));
 				}
@@ -296,7 +297,7 @@ export default class RachioAPI {
 				responseType: 'json',
 			}).catch(err => {
 				this.log.error(`Error getting location list ${err.message}`);
-				this.log.debug(JSON.stringify(err, null, 2));
+				this.log.debug(errorToLog(err));
 				if (err.response) {
 					this.log.warn(JSON.stringify(err.response.data, null, 2));
 				}
@@ -329,7 +330,7 @@ export default class RachioAPI {
 				responseType: 'json',
 			}).catch(err => {
 				this.log.error(`Error getting schedule ${err.message}`);
-				this.log.debug(JSON.stringify(err, null, 2));
+				this.log.debug(errorToLog(err));
 				if (err.response) {
 					this.log.warn(JSON.stringify(err.response.data, null, 2));
 				}
@@ -366,7 +367,7 @@ export default class RachioAPI {
 			}).catch(err => {
 				this.log.error(`Error setting standby to ${state} ${err.message}`);
 				this.log.warn(JSON.stringify(err.response.data, null, 2));
-				this.log.debug(JSON.stringify(err, null, 2));
+				this.log.debug(errorToLog(err));
 			});
 			this.log.debug('device standby response status', response?.status);
 			return response;
@@ -395,7 +396,7 @@ export default class RachioAPI {
 			}).catch(err => {
 				this.log.error(`Error sending start zone ${err.message}`);
 				this.log.warn(JSON.stringify(err.response.data, null, 2));
-				this.log.debug(JSON.stringify(err, null, 2));
+				this.log.debug(errorToLog(err));
 			});
 			this.log.debug('start response', response?.status);
 			return response;
@@ -423,7 +424,7 @@ export default class RachioAPI {
 			}).catch(err => {
 				this.log.error(`Error sending start schedule ${err.message}`);
 				this.log.warn(JSON.stringify(err.response.data, null, 2));
-				this.log.debug(JSON.stringify(err, null, 2));
+				this.log.debug(errorToLog(err));
 			});
 			this.log.debug('start schedule response', response?.status);
 			return response;
@@ -451,7 +452,7 @@ export default class RachioAPI {
 			}).catch(err => {
 				this.log.error(`Error sending stop ${err.message}`);
 				this.log.warn(JSON.stringify(err.response.data, null, 2));
-				this.log.debug(JSON.stringify(err, null, 2));
+				this.log.debug(errorToLog(err));
 			});
 			this.log.debug('stop response', response?.status);
 			return response;
@@ -491,7 +492,7 @@ export default class RachioAPI {
 			}).catch(err => {
 				this.log.error(`Error sending start ${err.message}`);
 				this.log.warn(JSON.stringify(err.response.data, null, 2));
-				this.log.debug(JSON.stringify(err, null, 2));
+				this.log.debug(errorToLog(err));
 			});
 			this.log.debug('start multiple response', response?.status);
 			return response;
@@ -515,7 +516,7 @@ export default class RachioAPI {
 				responseType: 'json',
 			}).catch(err => {
 				this.log.error(`Error getting base stations list ${err.message}`);
-				this.log.debug(JSON.stringify(err, null, 2));
+				this.log.debug(errorToLog(err));
 				if (err.response) {
 					this.log.warn(JSON.stringify(err.response.data, null, 2));
 				}
@@ -547,7 +548,7 @@ export default class RachioAPI {
 				responseType: 'json',
 			}).catch(err => {
 				this.log.error(`Error getting base station ${err.message}`);
-				this.log.debug(JSON.stringify(err, null, 2));
+				this.log.debug(errorToLog(err));
 				if (err.response) {
 					this.log.warn(JSON.stringify(err.response.data, null, 2));
 				}
@@ -594,7 +595,7 @@ export default class RachioAPI {
 				},
 			}).catch(err => {
 				this.log.error(`Error getting base station daily views ${err.message}`);
-				this.log.debug(JSON.stringify(err, null, 2));
+				this.log.debug(errorToLog(err));
 				if (err.response) {
 					this.log.debug(JSON.stringify(err.response.data, null, 2));
 				} else if (err.code) {
@@ -639,7 +640,7 @@ export default class RachioAPI {
 				},
 			}).catch(err => {
 				this.log.error(`Error creating skip event ${err.message}`);
-				this.log.debug(JSON.stringify(err, null, 2));
+				this.log.debug(errorToLog(err));
 				if (err.response) {
 					this.log.warn(JSON.stringify(err.response.data, null, 2));
 				}
@@ -679,7 +680,7 @@ export default class RachioAPI {
 				},
 			}).catch(err => {
 				this.log.error(`Error deleting skip event ${err.message}`);
-				this.log.debug(JSON.stringify(err, null, 2));
+				this.log.debug(errorToLog(err));
 				if (err.response) {
 					this.log.warn(JSON.stringify(err.response.data, null, 2));
 				}
@@ -711,7 +712,7 @@ export default class RachioAPI {
 				responseType: 'json',
 			}).catch(err => {
 				this.log.error(`Error getting valves list ${err.message}`);
-				this.log.debug(JSON.stringify(err, null, 2));
+				this.log.debug(errorToLog(err));
 				if (err.response) {
 					this.log.warn(JSON.stringify(err.response.data, null, 2));
 				}
@@ -743,7 +744,7 @@ export default class RachioAPI {
 				responseType: 'json',
 			}).catch(err => {
 				this.log.error(`Error getting valve ${err.message}`);
-				this.log.debug(JSON.stringify(err, null, 2));
+				this.log.debug(errorToLog(err));
 				if (err.response) {
 					this.log.debug(JSON.stringify(err.response.data, null, 2));
 				} else if (err.code) {
@@ -786,7 +787,7 @@ export default class RachioAPI {
 			}).catch(err => {
 				this.log.error(`Error sending start watering ${err.message}`);
 				this.log.warn(JSON.stringify(err.response.data, null, 2));
-				this.log.debug(JSON.stringify(err, null, 2));
+				this.log.debug(errorToLog(err));
 			});
 			this.log.debug('start watering response', response?.status);
 			return response;
@@ -814,7 +815,7 @@ export default class RachioAPI {
 			}).catch(err => {
 				this.log.error(`Error sending stop watering ${err.message}`);
 				this.log.warn(JSON.stringify(err.response.data, null, 2));
-				this.log.debug(JSON.stringify(err, null, 2));
+				this.log.debug(errorToLog(err));
 			});
 			this.log.debug('stop watering response', response?.status);
 			return response;
@@ -843,7 +844,7 @@ export default class RachioAPI {
 			}).catch(err => {
 				this.log.error(`Error setting default runtime ${err.message}`);
 				this.log.warn(JSON.stringify(err.response.data, null, 2));
-				this.log.debug(JSON.stringify(err, null, 2));
+				this.log.debug(errorToLog(err));
 			});
 			this.log.debug('set default runtime response', response?.status);
 			return response;
@@ -868,7 +869,7 @@ export default class RachioAPI {
 			}).catch(err => {
 				this.log.error(`Error setting default runtime ${err.message}`);
 				this.log.warn(JSON.stringify(err.response.data, null, 2));
-				this.log.debug(JSON.stringify(err, null, 2));
+				this.log.debug(errorToLog(err));
 			});
 			this.log.debug('set default runtime response', response?.status);
 			return response;
@@ -893,7 +894,7 @@ export default class RachioAPI {
 			}).catch(err => {
 				this.log.error(`Error getting webhooks ${err.message}`);
 				this.log.warn(JSON.stringify(err.response.data, null, 2));
-				this.log.debug(JSON.stringify(err, null, 2));
+				this.log.debug(errorToLog(err));
 			});
 			this.log.debug('get webhooks', response?.status);
 			return response;
@@ -918,7 +919,7 @@ export default class RachioAPI {
 			}).catch(err => {
 				this.log.error(`Error getting webhooks ${err.message}`);
 				this.log.warn(JSON.stringify(err.response.data, null, 2));
-				this.log.debug(JSON.stringify(err, null, 2));
+				this.log.debug(errorToLog(err));
 			});
 			this.log.debug('get webhooks', response?.status);
 			return response;
@@ -960,7 +961,7 @@ export default class RachioAPI {
 				},
 				responseType: 'json',
 			}).catch(err => {
-				this.log.debug(JSON.stringify(err, null, 2));
+				this.log.debug(errorToLog(err));
 				this.log.error(`Error retrieving webhooks ${err.message}`);
 				if(err.response){
 					this.log.warn(JSON.stringify(err.response.data, null, 2));
@@ -969,12 +970,12 @@ export default class RachioAPI {
 			});
 			if (response.status == 200) {
 				if (this.platform.showAPIMessages) {
-					this.log.debug('configured webhooks response', JSON.stringify(response.data, null, 2));
+					this.log.debug('configured webhooks response', webhooksToLog(response.data));
 				}
 			}
 			const webhooks = response.data;
 			if (this.platform.showAPIMessages) {
-				this.log.debug('configured webhooks response', JSON.stringify(response.data, null, 2));
+				this.log.debug('configured webhooks response', webhooksToLog(response.data));
 			}
 			if (!webhooks || !Array.isArray(webhooks)) {
 				return;
@@ -997,7 +998,7 @@ export default class RachioAPI {
 						},
 						responseType: 'json',
 					}).catch(err => {
-						this.log.debug(JSON.stringify(err, null, 2));
+						this.log.debug(errorToLog(err));
 						this.log.error(`Error deleting old webhook ${webhook.id} error ${err.message}`);
 						if(err.response){
 							this.log.warn(JSON.stringify(err.response.data, null, 2));
@@ -1030,7 +1031,7 @@ export default class RachioAPI {
 						},
 						responseType: 'json',
 					}).catch(err => {
-						this.log.debug(JSON.stringify(err, null, 2));
+						this.log.debug(errorToLog(err));
 						this.log.error(`Error deleting old webhook ${webhook.id} error ${err.message}`);
 						if(err.response){
 							this.log.warn(JSON.stringify(err.response.data, null, 2));
@@ -1043,7 +1044,7 @@ export default class RachioAPI {
 				}
 			});
 			if (updateWebhook) {
-				this.log.info(`Updating Rachio Webhook ID ${updateWebhook.id}, for destination ${external_webhook_address}`);
+				this.log.info(`Updating Rachio Webhook ID ${updateWebhook.id}, for destination ${hideCredentials(external_webhook_address)}`);
 				const response = await axios({
 					method: 'put',
 					baseURL: api_endpoint,
@@ -1061,7 +1062,7 @@ export default class RachioAPI {
 						eventTypes: events,
 					},
 				}).catch(err => {
-					this.log.debug(JSON.stringify(err, null, 2));
+					this.log.debug(errorToLog(err));
 					this.log.error(`Error updating exsisting webhook ${updateWebhook.id} error ${err.message}`);
 					if(err.response){
 						this.log.warn(JSON.stringify(err.response.data, null, 2));
@@ -1072,7 +1073,7 @@ export default class RachioAPI {
 					this.log.debug(`Successfully updated webhook ${response}`);
 				}
 			} else {
-				this.log.info('Creating webhook for ' + external_webhook_address);
+				this.log.info('Creating webhook for ' + hideCredentials(external_webhook_address));
 				const response = await axios({
 					method: 'post',
 					baseURL: api_endpoint,
@@ -1090,7 +1091,7 @@ export default class RachioAPI {
 						eventTypes: events,
 					},
 				}).catch(err => {
-					this.log.debug(JSON.stringify(err, null, 2));
+					this.log.debug(errorToLog(err));
 					this.log.error(`Error configuring new webhook ${updateWebhook.id} error ${err.message}`);
 					if(err.response){
 						this.log.warn(JSON.stringify(err.response.data, null, 2));
@@ -1102,7 +1103,7 @@ export default class RachioAPI {
 				}
 			}
 			if (this.platform.showAPIMessages) {
-				this.log.debug('create/update webhook response', JSON.stringify(response.data, null, 2));
+				this.log.debug('create/update webhook response', webhooksToLog(response.data));
 			}
 			if (response.status == 200) {
 				this.log.success(`Successfully configured webhook for ${device_name} with external id "${webhook_key}"`);
@@ -1200,7 +1201,7 @@ export default class RachioAPI {
 				params: param,
 				responseType: 'json',
 			}).catch(err => {
-				this.log.debug(JSON.stringify(err, null, 2));
+				this.log.debug(errorToLog(err));
 				this.log.error(`Error retrieving SHT webhooks ${err.message}`);
 				if(err.response){
 					this.log.warn(JSON.stringify(err.response.data, null, 2));
@@ -1209,12 +1210,12 @@ export default class RachioAPI {
 			});
 			if (response.status == 200) {
 				if (this.platform.showAPIMessages) {
-					this.log.debug('configured SHT webhooks response', JSON.stringify(response.data, null, 2));
+					this.log.debug('configured SHT webhooks response', webhooksToLog(response.data));
 				}
 			}
 			const webhooks = response.data.webhooks;
 			if (this.platform.showAPIMessages) {
-				this.log.debug('configured SHT webhooks response', JSON.stringify(response.data, null, 2));
+				this.log.debug('configured SHT webhooks response', webhooksToLog(response.data));
 			}
 			if (!webhooks || !Array.isArray(webhooks)) {
 				return;
@@ -1237,7 +1238,7 @@ export default class RachioAPI {
 						},
 						responseType: 'json',
 					}).catch(err => {
-						this.log.debug(JSON.stringify(err, null, 2));
+						this.log.debug(errorToLog(err));
 						this.log.error(`Error deleting old SHT webhook ${webhook.id} error ${err.message}`);
 						if(err.response){
 							this.log.warn(JSON.stringify(err.response.data, null, 2));
@@ -1270,7 +1271,7 @@ export default class RachioAPI {
 						},
 						responseType: 'json',
 					}).catch(err => {
-						this.log.debug(JSON.stringify(err, null, 2));
+						this.log.debug(errorToLog(err));
 						this.log.error(`Error deleting old SHT webhook ${webhook.id} error ${err.message}`);
 						if(err.response){
 							this.log.warn(JSON.stringify(err.response.data, null, 2));
@@ -1283,7 +1284,7 @@ export default class RachioAPI {
 				}
 			});
 			if (updateWebhook) {
-				this.log.info(`Updating Rachio Webhook ID ${updateWebhook.id}, for destination ${external_webhook_address}`);
+				this.log.info(`Updating Rachio Webhook ID ${updateWebhook.id}, for destination ${hideCredentials(external_webhook_address)}`);
 				const response = await axios({
 					method: 'put',
 					baseURL: alt_api_endpoint,
@@ -1304,7 +1305,7 @@ export default class RachioAPI {
 						event_types: event,
 					},
 				}).catch(err => {
-					this.log.debug(JSON.stringify(err, null, 2));
+					this.log.debug(errorToLog(err));
 					this.log.error(`Error updating exsisting SHT webhook ${updateWebhook.id} error ${err.message}`);
 					if(err.response){
 						this.log.warn(JSON.stringify(err.response.data, null, 2));
@@ -1315,7 +1316,7 @@ export default class RachioAPI {
 					this.log.debug(`Successfully update SHT webhook ${response}`);
 				}
 			} else {
-				this.log.info('Creating Webhook for ' + external_webhook_address);
+				this.log.info('Creating Webhook for ' + hideCredentials(external_webhook_address));
 				const response = await axios({
 					method: 'post',
 					baseURL: alt_api_endpoint,
@@ -1333,7 +1334,7 @@ export default class RachioAPI {
 						event_types: events,
 					},
 				}).catch(err => {
-					this.log.info(JSON.stringify(err, null, 2));
+					this.log.info(errorToLog(err));
 					this.log.error(`Error configuring new SHT webhook ${updateWebhook.id} error ${err.message}`);
 					if(err.response){
 						this.log.warn(JSON.stringify(err.response.data, null, 2));
@@ -1345,7 +1346,7 @@ export default class RachioAPI {
 				}
 			}
 			if (this.platform.showAPIMessages) {
-				this.log.debug('create/update SHT webhooks response', JSON.stringify(response.data, null, 2));
+				this.log.debug('create/update SHT webhooks response', webhooksToLog(response.data));
 			}
 			if (response.status == 200) {
 				this.log.success(`Successfully configured SHT webhook for ${device_name} with external id "${webhook_key}"`);
